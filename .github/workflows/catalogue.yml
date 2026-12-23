@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "23 4 * * *"
   push:
-    paths: ["scripts/catalogue.py", ".github/workflows/catalogue.yml"]
+    paths: ["scripts/**", ".github/workflows/catalogue.yml"]
 permissions:
   contents: write
 jobs:
@@ -12,9 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install --quiet yt-dlp
+      - run: python3 scripts/videos.py
+        continue-on-error: true
       - run: python3 scripts/catalogue.py
       - run: |
-          git add catalogue.json
+          git add catalogue.json videos.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
