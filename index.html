@@ -58,7 +58,7 @@ h1{font-size:clamp(34px,9vw,52px);line-height:1.05;font-weight:800;margin:0 0 6p
 footer{color:var(--soft);padding:10px 0 40px;font-size:14px}
 </style>
 <main class="w"><ul id="l"></ul><p id="none" hidden></p><button id="more">Voir plus</button>
-<footer>« Chanter » ouvre la vidéo ou une recherche YouTube du karaoké. Le catalogue et les favoris restent dans ce navigateur.</footer></main>
+<footer>« Chanter » ouvre la vidéo ou une recherche YouTube du karaoké. Les favoris restent dans ce navigateur. Liste des titres : catalogue public KaraFun.</footer></main>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -222,7 +222,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 let cat=get('kf_cat',[]),favs=new Set(get('kf_fav',[])),all=[],seen=60,only=false,pick=null;
 function build(){const s=new Set;all=[];for(const x of [...base,...cat]){const k=norm(x[0])+'~'+norm(x[1]);if(s.has(k))continue;s.add(k);all.push({t:x[0],a:x[1],v:x[2],k,h:k.replace('~',' ')})}
-$('how').hidden=$('del').hidden=false;$('how').hidden=!!cat.length;$('del').hidden=!cat.length}
+$('how').hidden=!!cat.length;$('del').hidden=!cat.length}
 const url=s=>'https://www.youtube.com/'+(s.v?'watch?v='+s.v:'results?search_query='+encodeURIComponent(s.t+' '+s.a+' karaoké'));
 function draw(){
  const q=$('q').value.trim(),w=norm(q).split(' ').filter(Boolean);
@@ -265,6 +265,7 @@ $('fav').onclick=()=>{only=!only;pick=null;seen=60;$('fav').setAttribute('aria-p
 $('rnd').onclick=()=>{const p=only&&favs.size?all.filter(s=>favs.has(s.k)):all;pick=p[Math.random()*p.length|0];$('q').value='';draw();$('l').scrollIntoView({block:'center'})};
 $('more').onclick=()=>{seen+=100;draw()};
 const start=d=>{if(d&&d.q)$('q').value=d.q;build();draw()};
+fetch('songs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cat=d;build();$('imp').hidden=true;draw()}).catch(()=>{});
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({q:$('q').value}));
 if(hot&&hot.ready)hot.ready(start);else start();
