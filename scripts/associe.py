@@ -19,7 +19,7 @@ VIDES = set("the les le la de du des et feat ft and film".split())
 # Mots des titres de vidéos qui ne disent rien de la chanson
 BRUIT = VIDES | set("""karaoke karaokes version instrumental instrumentale instru instrus paroles parole lyrics lyric avec with without sans voix
 vocal vocals no hd hq uhd 4k audio cover piano francais french officiel official original originale key tonalite video clip sous titres titre
-karaok jj fka creation jp i g en by sing now ultrahd stingray bdfab choeur choeurs bv kara conceptkaraoke mespetits petits gratuit duo x guide melody music musique texte a l d""".split())
+karaok jj fka creation jp i g en by sing now ultrahd stingray bdfab choeur choeurs bv kara conceptkaraoke mespetitskaraokes devocalise live mespetits petits gratuit duo x guide melody music musique texte a l d""".split())
 
 
 def index(videos):
@@ -27,7 +27,9 @@ def index(videos):
     par, mots = {}, {}
     for vid, (brut, rang) in videos.items():
         if rang > 1:
-            v = (f" {norm(brut)} ", rang, vid)
+            # Second texte : les séparateurs (tirets, parenthèses, « feat »…) deviennent un « 0sep0 »
+            coupe = re.sub(r"\s[-–—:/]+\s|[|()\[\]{}#*_&♦♫–]|\s{2,}|\b(feat|ft)\b", " 0sep0 ", brut, flags=re.I)
+            v = (f" {norm(brut)} ", rang, vid, f" {norm(coupe)} ")
             for m in set(v[0].split()):
                 mots.setdefault(m, []).append(v)
             continue
@@ -61,10 +63,15 @@ def trouve(idx, titre, artiste):
         nt, c = norm(t), []
         if not nt or not art:
             continue
-        for brut, rang, vid in mots.get(max(art, key=len), []):
+        for brut, rang, vid, marque in mots.get(max(art, key=len), []):
             if f" {nt} " not in brut:
                 continue
             reste = brut.replace(f" {nt} ", " ", 1).split()
+            # Un mot inconnu collé au titre : c'est sans doute une autre chanson (« Je suis » / « Je suis là »)
+            av, ap = (marque if f" {nt} " in marque else brut).split(f" {nt} ", 1)
+            voisins = (av.split() or [""])[-1], (ap.split() or [""])[0]
+            if any(m and m != "0sep0" and not m.isdigit() and m not in na.split() and (m in VIDES - {"feat", "ft", "film", "and", "et"} or m not in BRUIT) for m in voisins):
+                continue
             if not all(m in reste for m in art):
                 continue
             # Après « feat », ce sont les invités
