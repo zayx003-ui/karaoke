@@ -2,96 +2,93 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Karaoké français</title>
-<meta name="description" content="Plus de 9 000 chansons françaises à chanter en karaoké : cherche un titre ou un artiste et monte sur scène.">
-<meta name="theme-color" content="#0b0607">
-<link rel="icon" href="icons/icone.svg" type="image/svg+xml"><link rel="icon" href="icons/icone-192.png" sizes="192x192">
+<meta name="description" content="Plus de 9 000 chansons françaises à chanter en karaoké : cherche un titre ou un artiste et chante.">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="icons/icone-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icone-180.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
-/* Scène de concert : noir, velours rouge, lumière blanche */
-:root{color-scheme:dark;--n:#0b0607;--v:#c30d25;--vf:#5a0411;--b:#fff4ec;--r:#ffb6b4;--d:#cbb5b0;--t:Anton,Impact,'Arial Narrow Bold',sans-serif}
+/* Noir et blanc, blocs nets, filets fins */
+:root{color-scheme:dark;--n:#08080a;--p:#141417;--l:#2c2c31;--b:#fff;--g:#a5a5ad}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--n);color:var(--b);font:500 17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1180px;margin:auto;padding:0 16px}
-h1,h2,h3{font-family:var(--t);font-weight:400;margin:0}
-button,.go{font:700 16px Barlow,system-ui,sans-serif;min-height:46px;padding:10px 20px;border:0;border-radius:99px;background:#2a1719;color:var(--b);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.go{background:var(--v);color:#fff}.go:hover{background:#dd1a34}button:hover{background:#40252a}
-:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body{margin:0;background:var(--n);color:var(--b);font:500 17px/1.45 'Inter Tight',system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1180px;margin:auto;padding:0 18px}
+h1,h2{font-weight:800;letter-spacing:-.035em;margin:0}
+button,.go{font:600 17px 'Inter Tight',system-ui,sans-serif;min-height:52px;padding:10px 18px;border:0;border-radius:0;background:var(--p);color:var(--b);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:space-between;gap:14px;transition:background .15s,color .15s}
+button:hover{background:#232328}.go,.go:hover{background:var(--b);color:#08080a}.go:hover{background:#dcdce0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.scene{position:relative;height:clamp(430px,66vh,640px);overflow:hidden;background:radial-gradient(60% 46% at 50% 88%,#8d1021 0,#3a060f 45%,transparent 100%),var(--n)}
-.f{position:absolute;top:-12%;left:50%;width:46%;height:112%;margin-left:-23%;transform-origin:50% 0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(#fffc,#fff3 55%,#fff0 96%);mix-blend-mode:screen;animation:sw 9s ease-in-out infinite alternate}
-.f1{--a:-24deg;--z:-15deg;left:14%;opacity:.42;transform:rotate(-20deg)}.f2{--a:24deg;--z:15deg;left:86%;opacity:.42;transform:rotate(20deg);animation-delay:-4s}.f0{--a:-2deg;--z:2deg;opacity:.55}
-@keyframes sw{from{transform:rotate(var(--a))}to{transform:rotate(var(--z))}}
-.rond{position:absolute;left:50%;bottom:62px;width:min(420px,78%);height:64px;margin-left:calc(min(420px,78%)/-2);border-radius:50%;background:radial-gradient(#fff 0,#ffd9d2 40%,#ff6b6b00 72%);opacity:.75}
-.mic{position:absolute;left:50%;bottom:84px;height:38%;transform:translateX(-50%)}
-.ri{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(#0000 70%,#0009),repeating-linear-gradient(90deg,#4a030d 0,#b80c22 14px,#e02a3c 21px,#a00a1d 32px,#4a030d 44px);animation:ou 2s .25s cubic-bezier(.6,0,.2,1) both}
-.ri.g{left:0;transform-origin:0 0;border-radius:0 0 60% 0/0 0 30% 0;transform:scaleX(.27)}.ri.dr{right:0;transform-origin:100% 0;border-radius:0 0 0 60%/0 0 0 30%;transform:scaleX(.27)}
-@keyframes ou{from{transform:scaleX(1);border-radius:0}}
-.fr{position:absolute;inset:0 0 auto;height:58px;background:radial-gradient(ellipse 50% 100% at 50% 0,#e02a3c 0,#a50b1f 62%,#5a0411 93%,#0000 95%) 50% 0/92px 58px}
-.pub{position:absolute;inset:auto 0 -1px;height:96px;background:50% 100%/360px 96px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 96' fill='%230b0607'%3E%3Cpath d='M0 96V78q14-14 30-10 14-6 28 2 16-10 34-2 18-9 36 1 14-9 34-2 16-8 34 2 18-10 36-1 16-8 32 0 16-9 34 0 14-9 32-2 14-4 30 12v18z'/%3E%3Ccircle cx='28' cy='58' r='14'/%3E%3Ccircle cx='76' cy='52' r='15'/%3E%3Ccircle cx='126' cy='59' r='14'/%3E%3Ccircle cx='178' cy='53' r='15'/%3E%3Ccircle cx='232' cy='58' r='14'/%3E%3Ccircle cx='284' cy='52' r='15'/%3E%3Ccircle cx='334' cy='59' r='14'/%3E%3Cg stroke='%230b0607' stroke-width='9' stroke-linecap='round' fill='none'%3E%3Cpath d='M50 78 46 26M100 78l8-46M152 78l-4-58M206 78l8-50M258 78l-6-44M310 78l6-58'/%3E%3C/g%3E%3C/svg%3E")}
-.scene h1{position:absolute;inset:clamp(70px,11vh,96px) 0 auto;text-align:center;font-size:clamp(54px,15.5vw,132px);line-height:1.08;color:#fff;text-shadow:0 0 34px #ff5a5acc,0 4px 0 #7c0718;z-index:1;padding:0 8px}
+nav{border-bottom:1px solid var(--l)}nav .w{display:flex;align-items:center;gap:12px;height:68px;font-weight:800;font-size:19px;letter-spacing:-.02em}nav img{width:42px;height:42px}
+.he{display:grid;gap:22px;padding-top:34px;padding-bottom:26px}
+h1{font-size:clamp(44px,12.6vw,92px);line-height:1.02}
+h1 span{display:block;width:max-content;max-width:100%;padding-bottom:.08em;background:linear-gradient(90deg,#fff 50%,#5c5c64 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ka 1.5s .3s linear both}
+h1 span+span{animation-delay:1.8s}@keyframes ka{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){h1 span{background-position:0 0}}
+.he p{margin:16px 0 0;color:var(--g);font-size:19px;max-width:32em}.he p b{color:#fff}
+#fig{position:relative;height:clamp(300px,42vh,420px);border:1px solid var(--l);overflow:hidden;background:radial-gradient(ellipse 58% 20% at 50% 85%,#ffffff40,#0000 75%),radial-gradient(ellipse 75% 85% at 50% 38%,#4a4a52,#17171a 62%,#0c0c0e)}
+#fig canvas,#fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#fig canvas{opacity:0;touch-action:pan-y;cursor:grab}#fig canvas:active{cursor:grabbing}#fig.ok canvas{opacity:1}#fig.ok img{display:none}
+#cui{position:absolute;right:0;bottom:0;min-height:46px;background:#08080a}
+.no{position:absolute;top:36%;font:800 30px 'Inter Tight',sans-serif;pointer-events:none;opacity:0;animation:no 1.4s ease-out}
+@keyframes no{12%{opacity:1}to{opacity:0;transform:translate(var(--x),-120px) rotate(18deg)}}
+@media(min-width:860px){.he{grid-template-columns:1.1fr 1fr;align-items:center;gap:48px;padding-block:54px 40px}#fig{height:460px}h1{font-size:clamp(60px,7vw,92px)}}
 </style>
-<header class="scene"><i class="f f1"></i><i class="f f2"></i><i class="f f0"></i><i class="rond"></i>
-<svg class="mic" viewBox="0 0 120 300" aria-hidden="true"><defs><linearGradient id="m"><stop stop-color="#70686a"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="#b9aeb0"/><stop offset="1" stop-color="#4c4446"/></linearGradient></defs>
-<path d="M56 146h8v136h-8z" fill="url(#m)"/><ellipse cx="60" cy="287" rx="42" ry="9" fill="#241a1c"/><ellipse cx="60" cy="283" rx="42" ry="9" fill="url(#m)"/><path d="M40 128h40l-8 24H48z" fill="url(#m)"/>
-<rect x="18" y="8" width="84" height="126" rx="40" fill="url(#m)"/><g fill="#1c1214"><rect x="29" y="34" width="8" height="74" rx="4"/><rect x="43" y="22" width="8" height="98" rx="4"/><rect x="69" y="22" width="8" height="98" rx="4"/><rect x="83" y="34" width="8" height="74" rx="4"/></g><rect x="55" y="12" width="10" height="118" rx="5" fill="#c30d25"/><rect x="18" y="66" width="84" height="12" fill="url(#m)"/><path d="M18 66h84M18 78h84" stroke="#4c4446"/></svg>
-<div class="ri g"></div><div class="ri dr"></div><div class="fr"></div><h1>Karaoké français</h1><div class="pub"></div></header>
+<nav><div class="w"><img src="icons/icone-192.png" alt="" width="42" height="42">Karaoké français</div></nav>
+<header class="w he"><div><h1><span>Choisis,</span><span>chante.</span></h1><p><b id="tot">Plus de 9 000</b> chansons françaises en karaoké. Tape un titre ou un artiste, la vidéo s’ouvre sur YouTube.</p></div>
+<div id="fig"><img src="icons/figurine.png" alt="Figurine d’un rossignol noir et blanc qui chante au micro"><canvas aria-hidden="true"></canvas><button id="cui" hidden>Fais-le chanter ♪</button></div></header>
+<div id="pos"></div>
 <style>
-#bar{position:sticky;top:0;z-index:5;background:var(--n);padding:12px 0 10px}
-.ch{display:flex;gap:10px}
-#q{flex:1;font:700 19px Barlow,system-ui,sans-serif;height:58px;padding:0 24px;border:0;border-radius:99px;background:var(--b);color:#1b0a0d}
-#q::placeholder{color:#7d6562;opacity:1}#q:focus-visible{outline-color:var(--v)}
-#rnd{height:58px;padding:0 24px;white-space:nowrap}
-.sc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding:3px}
-.sc::-webkit-scrollbar{display:none}.sc button{flex:none;min-height:44px;padding:6px 17px}
-.sc [aria-pressed=true]{background:var(--b);color:#1b0a0d}
-@media(max-width:480px){#rnd{padding:0 18px}#q{padding:0 20px}}
+#bar{position:sticky;top:0;z-index:5;background:var(--n);border-block:1px solid var(--l)}
+#bar .w{padding-top:12px}
+.ch{display:flex;gap:8px}
+#q{flex:1;font:600 18px 'Inter Tight',system-ui,sans-serif;height:54px;padding:0 18px;border:1px solid #55555d;border-radius:0;background:var(--p);color:#fff}
+#q::placeholder{color:var(--g);opacity:1}#rnd{height:54px;white-space:nowrap}
+.sc{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin-top:4px}
+.sc::-webkit-scrollbar{display:none}.sc button{flex:none;min-height:48px;padding:4px 0;background:none;color:var(--g);border-bottom:2px solid #0000}.sc button:hover{color:#fff}.sc button:focus-visible{outline-offset:-3px}
+.sc [aria-pressed=true]{color:#fff;border-color:#fff}
 </style>
 <div id="bar"><div class="w"><div class="ch"><input id="q" type="search" placeholder="Titre ou artiste" aria-label="Chercher un titre ou un artiste" autocomplete="off"><button id="rnd" class="go">Au hasard</button></div>
 <div class="sc" id="fil" role="group" aria-label="Filtres"></div></div></div>
 <style>
-h2{font-size:clamp(28px,6vw,42px);line-height:1.15}
-#top{padding:22px 0 8px}
-#af{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:16px max(16px,calc((100vw - 1148px)/2)) 20px;scrollbar-width:none}
+h2{font-size:clamp(30px,7.4vw,46px);line-height:1.08}
+#top{padding:38px 0 14px}
+#af{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:20px max(18px,calc((100vw - 1144px)/2)) 20px;scrollbar-width:none}
 #af::-webkit-scrollbar{display:none}
-.po{flex:none;width:min(58vw,232px);aspect-ratio:3/4.1;scroll-snap-align:center;position:relative;overflow:hidden;border-radius:6px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:var(--c);background:var(--k);transition:transform .2s}
-.po:hover{transform:translateY(-6px) rotate(-1deg)}
-.po::before{content:"";position:absolute;inset:0 0 38%}
-.po b{position:relative;font:400 var(--s,34px)/1.13 var(--t);overflow-wrap:break-word}.po span{position:relative;font-weight:700;margin-top:6px}
-.k0{--k:#c30d25;--c:#fff}.k0::before{background:repeating-conic-gradient(from 0deg at 50% 100%,#fff4ec 0 9deg,#c30d25 9deg 18deg)}
-.k1{--k:#fff4ec;--c:#1b0a0d}.k1::before{background:radial-gradient(circle at 50% 56%,#c30d25 0 32%,#0000 32.6%)}
-.k2{--k:#2a1719;--c:#fff}.k2::before{background:repeating-radial-gradient(circle at 50% 50%,#ffb6b4 0 5px,#2a1719 5px 14px)}
-.k3{--k:#ffb6b4;--c:#1b0a0d}.k3::before{background:repeating-linear-gradient(115deg,#c30d25 0 15px,#ffb6b4 15px 34px)}
-.k4{--k:#7c0718;--c:#fff}.k4::before{background:radial-gradient(#fff4ec 24%,#0000 26%) 0 0/28px 28px}
+.po{flex:none;width:min(56vw,226px);aspect-ratio:3/4;scroll-snap-align:center;position:relative;overflow:hidden;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:var(--c);background:var(--k);transition:transform .2s}
+.po:hover{transform:translateY(-5px)}
+.po::before{content:"";flex:1;margin:-16px -16px 14px}
+.po b{position:relative;font:800 var(--s,30px)/1.08 'Inter Tight',sans-serif;letter-spacing:-.03em;overflow-wrap:break-word}.po span{position:relative;margin-top:7px;font-weight:600}
+.k0{--k:#fff;--c:#08080a}.k0::before{background:repeating-conic-gradient(from 0deg at 50% 100%,#08080a 0 9deg,#fff 9deg 18deg)}
+.k1{--k:#1b1b1f;--c:#fff}.k1::before{background:radial-gradient(circle at 50% 54%,#fff 0 31%,#0000 31.6%)}
+.k2{--k:#d3d3d8;--c:#08080a}.k2::before{background:repeating-radial-gradient(circle at 50% 50%,#08080a 0 4px,#d3d3d8 4px 13px)}
+.k3{--k:#000;--c:#fff;box-shadow:inset 0 0 0 1px #3a3a40}.k3::before{background:repeating-linear-gradient(115deg,#fff 0 12px,#000 12px 30px)}
+.k4{--k:#55555d;--c:#fff}.k4::before{background:radial-gradient(#fff 24%,#0000 26%) 0 0/26px 26px}
 </style>
 <section id="top"><div class="w"><h2 id="tt">En tête d’affiche</h2></div><div id="af" tabindex="0" aria-label="Chansons les plus populaires"></div></section>
 <style>
-.li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding-top:18px}
-#n{margin:0;color:var(--d)}
-#l{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:10px}
-#l li{display:flex;align-items:center;gap:6px;background:#1b0f11;border-radius:14px;padding:6px}
-#l a{flex:1;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;padding:6px;border-radius:10px}
-#l a:hover b{color:var(--r)}
-.di{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,var(--k) 0 36%,#0000 37%),repeating-radial-gradient(circle,#000 0 2px,#322326 2px 4px)}
-#l a:hover .di{animation:to 2.4s linear infinite}@keyframes to{to{transform:rotate(1turn)}}
-.di svg{width:14px;fill:var(--c)}
-#l b{display:block;font-weight:700;font-size:18px;line-height:1.22;overflow-wrap:anywhere}#l small{color:var(--d);font-size:15px}
-.fa{background:none;font-size:25px;padding:0;width:46px;flex:none;color:#9d8580}.fa[aria-pressed=true]{color:#ff5468}
-#more{display:flex;margin:24px auto}#none{padding:26px 0;margin:0}
-footer{color:var(--d);font-size:15px;padding:16px 0 44px;text-align:center}footer p{margin:4px 0}
-dialog{border:0;padding:0;background:none;color:var(--b);width:min(340px,86vw);max-height:none;overflow:visible;text-align:center}
-dialog::backdrop{background:radial-gradient(circle at 50% 42%,#a30c20 0,#2b040b 48%,#0b0607 100%)}
-dialog h2{margin-bottom:14px}dialog .po{width:100%;aspect-ratio:3/3.7;text-align:left;margin-bottom:16px;box-shadow:0 0 70px #ff8a8a77}
-dialog div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:28px 0 18px}
+#n{margin:0;color:var(--g)}
+#l{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));column-gap:36px}
+#l li{display:flex;align-items:center;border-top:1px solid var(--l)}
+#l a{flex:1;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;padding:14px 0;min-height:76px}
+#l a>span{flex:1}#l b{display:block;font-weight:600;font-size:19px;line-height:1.22;letter-spacing:-.01em;overflow-wrap:anywhere}#l small{color:var(--g);font-size:15px}
+.fl{font-style:normal;font-size:20px;color:var(--g);width:40px;height:40px;display:grid;place-items:center;flex:none}#l a:hover .fl{background:#fff;color:#08080a}
+.fa,.fa:hover{background:none;font-size:23px;padding:0;width:44px;flex:none;color:#85858d;justify-content:flex-start}.fa[aria-pressed=true]{color:#fff}
+#more{width:100%;margin:22px 0}#none{padding:26px 0;margin:0}
+footer{color:var(--g);font-size:15px;border-top:1px solid var(--l);margin-top:30px}footer .w{padding-block:22px 44px}footer p{margin:4px 0}
+dialog{border:0;padding:0;background:none;color:#fff;width:min(330px,86vw);max-height:none;overflow:visible}
+dialog::backdrop{background:#08080af2}
+dialog h2{margin-bottom:16px}dialog .po{width:100%;aspect-ratio:3/3.5;margin-bottom:10px}dialog div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dg{grid-column:1/-1}
 </style>
 <main class="w"><div class="li"><h2 id="lt">Toutes les chansons</h2><p id="n" aria-live="polite">Chargement du catalogue…</p></div>
-<ul id="l"></ul><p id="none" hidden></p><a id="yt" class="go" target="_blank" rel="noopener" hidden>Chercher sur YouTube</a><button id="more" hidden>Voir plus de chansons</button></main>
-<footer class="w"><p id="maj"></p><p>Le karaoké s’ouvre sur YouTube. Titres : catalogue public KaraFun.</p></footer>
-<dialog id="dl" aria-labelledby="dt"><h2 id="dt">À toi de chanter !</h2><span id="dp"></span><div><a id="dg" class="go" target="_blank" rel="noopener">Chanter</a><button id="da">Une autre</button><button id="df">Fermer</button></div></dialog>
+<ul id="l"></ul><p id="none" hidden></p><a id="yt" class="go" target="_blank" rel="noopener" hidden>Chercher sur YouTube <span aria-hidden="true">↗</span></a><button id="more" hidden>Voir plus de chansons <span aria-hidden="true">↓</span></button></main>
+<footer><div class="w"><p id="maj"></p><p>Titres : catalogue public KaraFun.</p></div></footer>
+<dialog id="dl" aria-labelledby="dt"><h2 id="dt">À toi de chanter.</h2><span id="dp"></span><div><a id="dg" class="go" target="_blank" rel="noopener">Chanter <span aria-hidden="true">↗</span></a><button id="da">Une autre</button><button id="df">Fermer</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -131,7 +128,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const col=s=>{let h=0;for(const c of s.k)h=(h*31+c.charCodeAt(0))>>>0;return h%5};
 const url=s=>'https://www.youtube.com/'+(s.v?'watch?v='+s.v:'results?search_query='+encodeURIComponent(s.t+' '+s.a+' karaoké'));
 const lien=(a,s)=>{a.href=url(s);a.target='_blank';a.rel='noopener';return a};
-function affiche(s,k){const a=lien(el('a','po k'+(k??col(s))),s),L=Math.max(s.t.length,Math.max(...s.t.split(/[\s-]/).map(m=>m.length))*2);a.style.setProperty('--s',(L>44?21:L>30?25:L>18?30:38)+'px');a.append(el('b','',s.t),el('span','',s.a));return a}
+function affiche(s,k){const a=lien(el('a','po k'+(k??col(s))),s),L=Math.max(s.t.length,Math.max(...s.t.split(/[\s-]/).map(m=>m.length))*2);a.style.setProperty('--s',(L>44?18:L>30?21:L>18?25:30)+'px');a.append(el('b','',s.t),el('span','',s.a));return a}
 function charge(rows){
  const par=new Map;all=[];
  for(const [t,a,y=0,d=0,s='',v] of [...rows,...direct.map(x=>[x[0],x[1],0,0,'',x[2]])]){
@@ -144,7 +141,6 @@ function charge(rows){
  for(const k of [...favs])if(!ks.has(k)){const [t,a='']=k.split('~'),e=(par.get(t)||[]).find(e=>e.n.includes(a)||a.includes(e.n));if(e){favs.delete(k);favs.add(e.k);ch=1}}
  if(ch)put('kf_fav',[...favs]);
 }
-const PLAY='<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M2 0l12 8L2 16z"/></svg>';
 function liste(){const w=norm($('q').value).split(' ').filter(Boolean);return all.filter(s=>F[fi][1](s)&&w.every(x=>s.h.includes(x)))}
 function draw(){
  const q=$('q').value.trim(),r=liste();
@@ -153,27 +149,32 @@ function draw(){
  $('lt').textContent=q?'Résultats':fi===1?'Mes favoris':fi?F[fi][0]:'Toutes les chansons';
  $('n').textContent=r.length.toLocaleString('fr-FR')+(r.length>1?' chansons':' chanson');
  $('l').replaceChildren(...r.slice(0,seen).map(s=>{
-  const li=el('li'),a=lien(el('a'),s),d=el('i','di k'+col(s)),t=el('span'),f=el('button','fa');d.innerHTML=PLAY;
-  t.append(el('b','',s.t),el('small','',s.a+(s.y?' · '+s.y:'')));a.append(d,t);
+  const li=el('li'),a=lien(el('a'),s),d=el('i','fl','↗'),t=el('span'),f=el('button','fa');d.setAttribute('aria-hidden','true');
+  t.append(el('b','',s.t),el('small','',s.a+(s.y?' · '+s.y:'')));a.append(t,d);
   const st=()=>{const o=favs.has(s.k);f.textContent=o?'♥':'♡';f.setAttribute('aria-pressed',o)};
   f.setAttribute('aria-label','Favori : '+s.t);st();f.onclick=()=>{favs.has(s.k)?favs.delete(s.k):favs.add(s.k);put('kf_fav',[...favs]);st()};
-  li.append(a,f);return li}));
+  li.append(f,a);return li}));
  $('more').hidden=r.length<=seen;$('none').hidden=!!r.length;
  $('none').textContent=fi===1&&!q?'Touche le cœur d’une chanson pour la garder ici.':'Aucune chanson trouvée dans la liste.';
  $('yt').hidden=!q||!!r.length;$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' karaoké');
 }
 $('fil').append(...F.map(([n],i)=>{const b=el('button','',n);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{fi=i;seen=60;[...$('fil').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));draw();haut()};return b}));
-const haut=()=>{const y=$('bar').offsetTop;if(scrollY>y)scrollTo(0,document.querySelector('.scene').offsetHeight)};
+const haut=()=>{const y=$('pos').offsetTop;if(scrollY>y)scrollTo(0,y)};
 function tire(){let r=liste();if(!r.length)r=all;if(!r.length)return;const s=r[Math.random()*r.length|0];$('dp').replaceChildren(affiche(s));lien($('dg'),s);if(!$('dl').open)$('dl').showModal()}
 $('rnd').onclick=$('da').onclick=tire;$('df').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 $('q').oninput=()=>{seen=60;draw();haut()};$('more').onclick=()=>{seen+=90;draw()};
 // Le site relit catalogue.json à chaque visite, et au retour sur l'onglet après une heure
-async function sync(){lu=Date.now();try{const r=await fetch('catalogue.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(d.maj===der)return;der=d.maj;charge(d.chansons);
+async function sync(){lu=Date.now();try{const r=await fetch('catalogue.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(d.maj===der)return;der=d.maj;charge(d.chansons);$('tot').textContent=all.length.toLocaleString('fr-FR');
   $('maj').textContent='Catalogue mis à jour le '+new Date(d.maj+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}
  catch{if(all.length)return;charge([]);$('maj').textContent='Le catalogue complet n’a pas pu être chargé. Recharge la page.'}
  draw()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lu>36e5)sync()});
 try{localStorage.removeItem('kf_cat')}catch{}
 sync();
+// Figurine : l'image reste affichée si la 3D n'est pas disponible
+const sc=$('fig');
+import('./js/figurine.js').then(m=>{const f=m.monte(sc.querySelector('canvas'));sc.classList.add('ok');
+ const ch=()=>{f.chante();for(let i=0;i<5;i++){const n=el('i','no',i%2?'♪':'♫');n.style.cssText=`left:${40+Math.random()*30}%;--x:${Math.random()*120-60}px;animation-delay:${i*90}ms`;sc.append(n);setTimeout(()=>n.remove(),2000)}};
+ sc.querySelector('canvas').addEventListener('click',()=>{if(!f.glisse())ch()});$('cui').hidden=false;$('cui').onclick=ch}).catch(()=>{});
 }
 </script></body></html>
