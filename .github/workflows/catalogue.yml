@@ -2,7 +2,7 @@ name: Catalogue karaoké
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 4 2 * *"
+    - cron: "23 4 * * *"
   push:
     paths: ["scripts/catalogue.py", ".github/workflows/catalogue.yml"]
 permissions:
