@@ -81,14 +81,14 @@ h2{font-size:clamp(30px,7.4vw,46px);line-height:1.08}
 #l a>span{flex:1}#l b{display:block;font-weight:600;font-size:19px;line-height:1.22;letter-spacing:-.01em;overflow-wrap:anywhere}#l small{color:var(--g);font-size:15px}
 .fl{color:var(--g);width:42px;height:42px;display:grid;place-items:center;flex:none}.fl svg{width:18px;fill:none;stroke:currentColor;stroke-width:2}.fl.di{background:#fff;color:#08080a}.fl.di svg{fill:currentColor;stroke:none;width:15px}#l a:hover .fl{background:#fff;color:#08080a}
 .fa,.fa:hover{background:none;font-size:23px;padding:0;width:44px;flex:none;color:#85858d;justify-content:flex-start}.fa[aria-pressed=true]{color:#fff}
-#more{width:100%;margin:22px 0}#none{padding:26px 0;margin:0}
+#more,#sv{width:100%;margin:22px 0 0}#none{padding:26px 0;margin:0}
 footer{color:var(--g);font-size:15px;border-top:1px solid var(--l);margin-top:30px}footer .w{padding-block:22px 44px}footer p{margin:4px 0}
 dialog{border:0;padding:0;background:none;color:#fff;width:min(330px,86vw);max-height:none;overflow:visible}
 dialog::backdrop{background:#08080af2}
 dialog h2{margin-bottom:16px}dialog .po{width:100%;aspect-ratio:3/3.5;margin-bottom:10px}dialog div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#dg{grid-column:1/-1}
 </style>
 <main class="w"><div class="li"><h2 id="lt">Toutes les chansons</h2><p id="n" aria-live="polite">Chargement du catalogue…</p></div>
-<ul id="l"></ul><p id="none" hidden></p><a id="yt" class="go" target="_blank" rel="noopener" hidden>Chercher sur YouTube <span aria-hidden="true">↗</span></a><button id="more" hidden>Voir plus de chansons <span aria-hidden="true">↓</span></button></main>
+<ul id="l"></ul><p id="none" hidden></p><a id="yt" class="go" target="_blank" rel="noopener" hidden>Chercher sur YouTube <span aria-hidden="true">↗</span></a><button id="sv" hidden></button><button id="more" hidden>Voir plus de chansons <span aria-hidden="true">↓</span></button></main>
 <footer><div class="w"><p id="maj"></p><p>Titres : catalogue public KaraFun.</p></div></footer>
 <dialog id="dl" aria-labelledby="dt"><h2 id="dt">À toi de chanter.</h2><span id="dp"></span><div><a id="dg" class="go" target="_blank" rel="noopener">Chanter <span aria-hidden="true">↗</span></a><button id="da">Une autre</button><button id="df">Fermer</button></div></dialog>
 <script>
@@ -124,7 +124,7 @@ L'amour brille sous les étoiles|We Love Disney|50Ua7wlOv6s`.split('\n').map(x=>
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const sty=x=>s=>s.s.includes(x),dec=(a,b)=>s=>s.y>=a&&s.y<=b;
-const F=[['Tout',()=>true],['♥ Favoris',s=>favs.has(s.k)],['Lecture directe',s=>s.v],['Noël',sty('Christmas')],['Duos',s=>s.d],['Années 60',dec(1960,1969)],['Années 70',dec(1970,1979)],['Années 80',dec(1980,1989)],['Années 90',dec(1990,1999)],['Années 2000',dec(2000,2009)],['Années 2010',dec(2010,2019)],['Depuis 2020',dec(2020,2100)],['Rap',sty('Rap')],['Rock',sty('Rock')],['Enfants',sty('Kids')],['Comédies musicales',sty('Musical')],['Humour',sty('Humor')]];
+const F=[['Tout',()=>true],['♥ Favoris',s=>favs.has(s.k)],['Noël',sty('Christmas')],['Duos',s=>s.d],['Années 60',dec(1960,1969)],['Années 70',dec(1970,1979)],['Années 80',dec(1980,1989)],['Années 90',dec(1990,1999)],['Années 2000',dec(2000,2009)],['Années 2010',dec(2010,2019)],['Depuis 2020',dec(2020,2100)],['Rap',sty('Rap')],['Rock',sty('Rock')],['Enfants',sty('Kids')],['Comédies musicales',sty('Musical')],['Humour',sty('Humor')]];
 let favs=new Set(get('kf_fav',[])),all=[],fi=0,seen=60,lu=0,der='';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const col=s=>{let h=0;for(const c of s.k)h=(h*31+c.charCodeAt(0))>>>0;return h%5};
@@ -144,7 +144,11 @@ function charge(rows){
  if(ch)put('kf_fav',[...favs]);
 }
 const JOUE='<svg viewBox="0 0 14 16" aria-hidden="true"><path d="M1 0l13 8L1 16z"/></svg>',LOUPE='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5.5 5.5"/></svg>';
-function liste(){const w=norm($('q').value).split(' ').filter(Boolean);return all.filter(s=>F[fi][1](s)&&w.every(x=>s.h.includes(x)))}
+// Par défaut, seulement les chansons qui ouvrent leur vidéo (les favoris restent tous visibles)
+let tout=get('kf_tout',false);
+const visible=s=>s.v||tout||fi===1;
+function cherche(){const w=norm($('q').value).split(' ').filter(Boolean);return all.filter(s=>F[fi][1](s)&&w.every(x=>s.h.includes(x)))}
+const liste=()=>cherche().filter(visible);
 function ligne(s){
   const li=el('li'),a=lien(el('a'),s),d=el('i','fl'+(s.v?' di':'')),t=el('span'),f=el('button','fa');d.innerHTML=s.v?JOUE:LOUPE;
   t.append(el('b','',s.t),el('small','',s.a+(s.y?' · '+s.y:'')+(s.v?'':' · recherche YouTube')));a.append(t,d);
@@ -158,9 +162,11 @@ function draw(){
  $('lt').textContent=q?'Résultats':fi===1?'Mes favoris':fi?F[fi][0]:'Toutes les chansons';
  $('n').textContent=r.length.toLocaleString('fr-FR')+(r.length>1?' chansons':' chanson');
  $('l').replaceChildren(...r.slice(0,seen).map(ligne));
+ const cache=cherche().filter(s=>!s.v).length;$('sv').hidden=!cache||fi===1;
+ $('sv').textContent=tout?'Masquer les chansons sans vidéo directe':q?'Voir aussi '+cache.toLocaleString('fr-FR')+(cache>1?' résultats':' résultat')+' sans vidéo directe':'Afficher aussi les '+cache.toLocaleString('fr-FR')+' chansons sans vidéo directe';
  $('more').hidden=r.length<=seen;$('none').hidden=!!r.length;
- $('none').textContent=fi===1&&!q?'Touche le cœur d’une chanson pour la garder ici.':'Aucune chanson trouvée dans la liste.';
- $('yt').hidden=!q||!!r.length;$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' karaoké');
+ $('none').textContent=fi===1&&!q?'Touche le cœur d’une chanson pour la garder ici.':cache?'Pas de vidéo directe pour cette recherche.':'Aucune chanson trouvée dans la liste.';
+ $('yt').hidden=!q||!!r.length||cache>0;$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' karaoké');
 }
 $('fil').append(...F.map(([n],i)=>{const b=el('button','',n);b.setAttribute('aria-pressed',i===0);b.onclick=()=>{fi=i;seen=60;[...$('fil').children].forEach((x,j)=>x.setAttribute('aria-pressed',i===j));draw();haut()};return b}));
 // Celles qui ouvrent directement la vidéo, s'il y en a assez
@@ -179,10 +185,11 @@ af.addEventListener('click',e=>{if(gd){e.preventDefault();e.stopPropagation()}},
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('more').hidden)$('more').click()},{rootMargin:'500px'});io.observe($('more'));
 const haut=()=>{const y=$('pos').offsetTop;if(scrollY>y)scrollTo(0,y)};
 function tire(){let r=directes(liste());if(!r.length)r=directes(all);if(!r.length)return;const s=r[Math.random()*r.length|0];$('dp').replaceChildren(affiche(s));lien($('dg'),s);if(!$('dl').open)$('dl').showModal()}
+$('sv').onclick=()=>{tout=!tout;put('kf_tout',tout);const y=scrollY;draw();if(!tout)haut();else scrollTo(0,y)};
 $('rnd').onclick=$('da').onclick=tire;$('df').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 $('q').oninput=()=>{seen=60;draw();haut()};$('more').onclick=()=>{const r=liste();$('l').append(...r.slice(seen,seen+=90).map(ligne));$('more').hidden=r.length<=seen};
 // Le site relit catalogue.json à chaque visite, et au retour sur l'onglet après une heure
-async function sync(){lu=Date.now();try{const r=await fetch('catalogue.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(d.maj===der)return;der=d.maj;charge(d.chansons);$('tot').textContent=all.length.toLocaleString('fr-FR');
+async function sync(){lu=Date.now();try{const r=await fetch('catalogue.json',{cache:'no-cache'});if(!r.ok)throw 0;const d=await r.json();if(d.maj===der)return;der=d.maj;charge(d.chansons);$('tot').textContent=all.filter(s=>s.v).length.toLocaleString('fr-FR');
   $('maj').textContent='Catalogue mis à jour le '+new Date(d.maj+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}
  catch{if(all.length)return;charge([]);$('maj').textContent='Le catalogue complet n’a pas pu être chargé. Recharge la page.'}
  draw()}

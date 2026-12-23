@@ -19,7 +19,7 @@ VIDES = set("the les le la de du des et feat ft and film".split())
 # Mots des titres de vidéos qui ne disent rien de la chanson
 BRUIT = VIDES | set("""karaoke karaokes version instrumental instrumentale instru instrus paroles parole lyrics lyric avec with without sans voix
 vocal vocals no hd hq uhd 4k audio cover piano francais french officiel official original originale key tonalite video clip sous titres titre
-karaok jj fka creation jp i g en by sing now ultrahd stingray bdfab choeurs duo x guide melody music musique texte a l d""".split())
+karaok jj fka creation jp i g en by sing now ultrahd stingray bdfab choeur choeurs bv kara conceptkaraoke mespetits petits gratuit duo x guide melody music musique texte a l d""".split())
 
 
 def index(videos):
