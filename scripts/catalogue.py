@@ -1,4 +1,6 @@
-"""Télécharge le catalogue public KaraFun et garde les chansons en français dans songs.json."""
+"""Télécharge le catalogue public KaraFun et garde les chansons en français dans catalogue.json.
+
+Chaque ligne : [titre, artiste, année, duo (0/1), styles]. Ordre du catalogue : les plus populaires d'abord."""
 import csv, io, json, sys, urllib.request
 
 URL = "https://www.karafun.com/fr-ca/catalog.csv"
@@ -16,9 +18,9 @@ for l in lignes:
     if langues[0] not in ("french", "français") or cle in vus:
         continue
     vus.add(cle)
-    chansons.append([l["Title"].strip(), l["Artist"].strip()])
+    chansons.append([l["Title"].strip(), l["Artist"].strip(), int(l["Year"] or 0), int(l["Duo"] or 0), l["Styles"].strip()])
 print(f"{total} chansons au catalogue, {len(chansons)} en français")
 if len(chansons) < MINIMUM:
-    sys.exit(f"Moins de {MINIMUM} chansons : songs.json n'est pas modifié.")
-with open("songs.json", "w", encoding="utf-8") as f:
+    sys.exit(f"Moins de {MINIMUM} chansons : catalogue.json n'est pas modifié.")
+with open("catalogue.json", "w", encoding="utf-8") as f:
     f.write("[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in chansons) + "\n]\n")
