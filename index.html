@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karaoké français</title>
+<meta name="claude:search" content="Moteur de recherche de chansons françaises en karaoké. On tape un titre ou un artiste, puis on ouvre le karaoké sur YouTube. On peut importer un catalogue CSV de milliers de chansons, garder des favoris et tirer une chanson au hasard. Page bleue et jaune, comme un écran de karaoké.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1626b8;--deep:#0d1780;--ink:#fff;--soft:#ccd3ff;--hit:#ffe11a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:860px;margin:auto;padding:0 16px}
+button,.btn{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:9px 16px;border:0;border-radius:8px;background:var(--deep);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.y{background:var(--hit);color:#0d1780}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:30px 0 18px}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;font-weight:800;margin:0 0 6px;width:max-content;max-width:100%;background:linear-gradient(90deg,var(--hit) 50%,#fff 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:s 3s linear forwards}
+@keyframes s{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){h1{background-position:0 0}}
+#n{margin:0;color:var(--soft)}
+#bar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+#q{width:100%;font:600 18px Archivo,system-ui,sans-serif;padding:14px;border:0;border-radius:8px;background:#fff;color:#0d1780}
+#q::placeholder{color:#5b66a8}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.r button[aria-pressed=true]{background:#fff;color:#0d1780}
+</style>
+<header class="w"><h1>Karaoké français</h1><p id="n" aria-live="polite"></p></header>
+<div id="bar"><div class="w">
+<input id="q" type="search" placeholder="Titre ou artiste" aria-label="Chercher un titre ou un artiste" autocomplete="off">
+<div class="r"><button id="rnd" class="y">Au hasard</button><button id="fav" aria-pressed="false">Mes favoris</button><a id="yt" class="btn" target="_blank" rel="noopener" hidden>Chercher sur YouTube</a></div>
+</div></div>
+<style>
+#imp{background:var(--deep);padding:20px 0;margin:10px 0}
+#imp h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+#imp ol{margin:0 0 14px;padding-left:22px}
+#imp a:not(.btn){color:var(--hit)}
+#imp button,#imp label{background:var(--bg)}#imp label.y{background:var(--hit)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+label{outline:3px solid #fff}
+#msg{margin:10px 0 0;font-weight:600}
+</style>
+<section id="imp"><div class="w">
+<div id="how"><h2>Ajoute des milliers de chansons</h2>
+<ol><li>Ouvre le <a href="https://www.karafun.com/fr-ch/karaoke-song-list.html" target="_blank" rel="noopener">catalogue KaraFun</a> et touche « Disponible en format CSV ».</li><li>Reviens ici et choisis le fichier téléchargé. Seules les chansons en français sont gardées.</li></ol></div>
+<input id="file" type="file"><label for="file" class="btn y">Choisir le fichier CSV</label>
+<button id="del" hidden>Retirer le catalogue</button>
+<p id="msg" role="status"></p></div></section>
+<style>
+#l{list-style:none;padding:0;margin:0}
+#l li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #4351d6}
+#l div{flex:1}#l b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}#l span{color:var(--soft)}
+#l button{background:none;font-size:24px;padding:0;width:44px;color:var(--soft)}#l button[aria-pressed=true]{color:var(--hit)}
+#more{display:flex;margin:18px auto}
+#none{padding:20px 0}
+footer{color:var(--soft);padding:10px 0 40px;font-size:14px}
+</style>
+<main class="w"><ul id="l"></ul><p id="none" hidden></p><button id="more">Voir plus</button>
+<footer>« Chanter » ouvre la vidéo ou une recherche YouTube du karaoké. Le catalogue et les favoris restent dans ce navigateur.</footer></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// Vidéos directes : titre|artiste|identifiant YouTube
+const direct=`Les Champs-Élysées|Joe Dassin|jbDwPSBcySo
+Et si tu n'existais pas|Joe Dassin|yuJt4fBVaeo
+Les démons de minuit|Images|j27fU4Dp0Kk
+Ma philosophie|Amel Bent|ipvq9kUvXj4
+On va s'aimer|Gilbert Montagné|3XcbSYww21M
+Sous le vent|Garou & Céline Dion|QrElimy44X4
+J't'emmène au vent|Louise Attaque|1sNrbsk1yPU
+Pour que tu m'aimes encore|Céline Dion|5ZV4Hr7h6aE
+J'irai où tu iras|Céline Dion & Jean-Jacques Goldman|qqs6I-mK6rM
+Ces soirées-là|Yannick|bhowsicDPjo
+Confessions nocturnes|Diam's & Vitaa|1BGKBoCW3ZM
+Cette année-là|Claude François|4rYJfBfeY0g
+On s'attache|Christophe Maé|lXUcWA2HB-M
+Elle a les yeux revolver|Marc Lavoine|FWNafW0yx1A
+Anissa|Wejdene|nI2QJAUmJUA
+Le Jerk|Thierry Hazard|qNgLQ6lm5lI
+Je l'aime à mourir|Francis Cabrel|tvWEouNtWck
+L'envie d'aimer|Les Dix Commandements|bX1Aed1Kx5o
+Jaloux|Dadju|SFZ25VV-D-k
+Ma vie|Dadju|XGQXiDYIfBc
+Les copains d'abord|Georges Brassens|zfhw4kEeE78
+On écrit sur les murs|Kids United|i6mnNR3RiDU
+Laisse-moi t'aimer|Mike Brant|eAY61hu_EP4
+L'air du vent|Pocahontas|GQBhPIcsQYk
+Quand on n'a que l'amour|Johnny Hallyday|3MgObJP3ECw
+L'amour brille sous les étoiles|We Love Disney|50Ua7wlOv6s`;
+// Classiques : artiste:titre|titre
+const plus=`Michel Sardou:Les lacs du Connemara|La maladie d'amour|En chantant|Je vais t'aimer|Je vole|Être une femme
+Johnny Hallyday:Allumer le feu|Que je t'aime|L'envie|Marie|Gabrielle|Je te promets|Le pénitencier|Quelque chose de Tennessee
+Jean-Jacques Goldman:Envole-moi|Je te donne|Quand la musique est bonne|Au bout de mes rêves|Il suffira d'un signe|Encore un matin|Pas toi
+Céline Dion:S'il suffisait d'aimer|Je sais pas|On ne change pas|Destin
+Claude François:Alexandrie Alexandra|Magnolias for Ever|Comme d'habitude|Le lundi au soleil|Belles, belles, belles
+Joe Dassin:L'été indien|L'Amérique|Siffler sur la colline|À toi|Salut les amoureux
+France Gall:Résiste|Ella, elle l'a|Il jouait du piano debout|Évidemment|Poupée de cire, poupée de son
+Michel Berger:La groupie du pianiste|Le paradis blanc|Quelques mots d'amour
+Daniel Balavoine:L'Aziza|Mon fils ma bataille|Le chanteur|Tous les cris les SOS|Vivre ou survivre|La vie ne m'apprend rien
+Francis Cabrel:Petite Marie|La corrida|Encore et encore|Sarbacane|L'encre de tes yeux
+Renaud:Mistral gagnant|Morgane de toi|Dès que le vent soufflera|Manu|Laisse béton
+Charles Aznavour:La bohème|Emmenez-moi|For me formidable|Hier encore|Comme ils disent
+Jacques Brel:Ne me quitte pas|Amsterdam|Ces gens-là|La chanson des vieux amants
+Édith Piaf:La vie en rose|Non, je ne regrette rien|Hymne à l'amour|Milord|La foule|Padam padam
+Dalida:Laissez-moi danser|Gigi l'amoroso|Il venait d'avoir 18 ans|Paroles, paroles|Bambino
+Téléphone:Un autre monde|Cendrillon|Ça c'est vraiment toi|New York avec toi
+Indochine:L'aventurier|J'ai demandé à la lune|Trois nuits par semaine|3e sexe|College Boy
+Noir Désir:Le vent nous portera|Tostaky|L'homme pressé
+Patrick Bruel:Casser la voix|Place des grands hommes|Alors regarde|Qui a le droit
+Mylène Farmer:Désenchantée|Libertine|Sans contrefaçon|Pourvu qu'elles soient douces
+Zazie:Je suis un homme|Zen|Rue de la paix
+Alain Souchon:Foule sentimentale|Allô maman bobo|L'amour à la machine
+Laurent Voulzy:Belle-Île-en-Mer|Le pouvoir des fleurs
+Florent Pagny:Savoir aimer|Ma liberté de penser|Chanter|N'importe quoi
+Lara Fabian:Je t'aime|Tout
+Patricia Kaas:Mon mec à moi|Mademoiselle chante le blues|Il me dit que je suis belle
+Pascal Obispo:Lucie|Tombé pour elle|L'important c'est d'aimer|Fan
+Calogero:Face à la mer|En apesanteur|Si seulement je pouvais lui manquer|Un jour au mauvais endroit
+Garou:Seul|Gitan
+Notre-Dame de Paris:Belle|Le temps des cathédrales|Vivre
+Starmania:Le blues du businessman|SOS d'un terrien en détresse|Les uns contre les autres|Quand on arrive en ville
+Le Roi Soleil:Être à la hauteur|Je fais de toi mon essentiel
+Roméo et Juliette:Les rois du monde|Aimer
+Mozart l'opéra rock:Tatoue-moi|L'assasymphonie
+Desireless:Voyage voyage
+Début de soirée:Nuit de folie
+Partenaire Particulier:Partenaire particulier
+Gold:Capitaine abandonné|Plus près des étoiles
+Émile et Images:Jusqu'au bout de la nuit
+Peter et Sloane:Besoin de rien, envie de toi
+Jean-Luc Lahaye:Femme que j'aime
+Cookie Dingler:Femme libérée
+Philippe Lavil:Il tape sur des bambous
+Gilbert Montagné:Sous les sunlights des tropiques
+Jeanne Mas:Toute première fois|En rouge et noir
+Lio:Banana split|Les brunes comptent pas pour des prunes
+Les Rita Mitsouko:Marcia Baïla|C'est comme ça|Andy
+Niagara:L'amour à la plage|J'ai vu
+Vanessa Paradis:Joe le taxi|Il y a
+Elsa:T'en va pas
+Zouk Machine:Maldòn
+La Compagnie créole:C'est bon pour le moral|Le bal masqué|Ça fait rire les oiseaux
+Manau:La tribu de Dana|Mais qui est la belette ?
+IAM:Je danse le mia|Petit frère|Demain c'est loin
+MC Solaar:Caroline|Bouge de là|Solaar pleure
+Suprême NTM:Laisse pas traîner ton fils|Ma Benz
+Diam's:La boulette|DJ|Jeune demoiselle
+Sexion d'Assaut:Désolé|Avant qu'elle parte|Ma direction|Wati by Night
+Soprano:En feu|Cosmo|Clown|À la vie à la mort|Le coach
+Psy 4 de la rime:Le retour des blocks|Enfants de la lune
+Maître Gims:Bella|J'me tire|Sapés comme jamais|Est-ce que tu m'aimes ?|Changer
+Black M:Sur ma route|Mme Pavoshko
+Orelsan:Basique|La terre est ronde|Tout va bien|L'odeur de l'essence
+Bigflo & Oli:Dommage|Demain|Plus tard|Papa
+Stromae:Alors on danse|Papaoutai|Formidable|Tous les mêmes|Ave Cesaria|L'enfer
+Angèle:Balance ton quoi|Tout oublier|Bruxelles je t'aime|La loi de Murphy
+Vianney:Pas là|Je m'en vais|Moi aimer toi|Beau-papa
+Louane:Avenir|Jour 1|Si t'étais là|Maman
+Slimane:Paname|Viens on s'aime|Mon amour
+Vitaa & Slimane:Avant toi|Ça va ça vient|Versus
+Amir:J'ai cherché|On dirait
+Kendji Girac:Color gitano|Andalouse|Pour oublier|Les yeux de la mama
+Claudio Capéo:Un homme debout|Riche
+Zaz:Je veux|On ira
+Christophe Maé:Il est où le bonheur|Dingue, dingue, dingue|Belle demoiselle
+M. Pokora:Juste une photo de toi|Elle me contrôle|Les planètes
+Aya Nakamura:Djadja|Pookie|Copines
+Clara Luciani:La grenade|Respire encore
+Juliette Armanet:Le dernier jour du disco|L'amour en solitaire
+Indila:Dernière danse|Tourner dans le vide|SOS
+Alizée:Moi... Lolita|J'en ai marre
+Lorie:Sur un air latino|Près de moi|Week end
+Jenifer:J'attends l'amour|Ma révolution|Au soleil
+Kyo:Dernière danse|Je cours|Le chemin
+Superbus:Butterfly|Lola
+BB Brunes:Dis-moi|Coups et blessures
+Tryo:L'hymne de nos campagnes|Serre-moi
+Louise Attaque:Léa|Ton invitation
+Matmatah:Lambé an dro
+Bénabar:Le dîner|L'effet papillon
+Raphaël:Caravane|Sur la route
+Corneille:Parce qu'on vient de loin|Avec classe
+K.Maro:Femme Like U
+Tragédie:Hey oh
+Larusso:Tu m'oublieras
+Hélène Ségara:Elle, tu l'aimes|Il y a trop de gens qui t'aiment
+Nâdiya:Et c'est parti|Tous ces mots
+Magic System:Premier Gaou|Bouger bouger
+Eddy Mitchell:Couleur menthe à l'eau|Pas de boogie woogie
+Jacques Dutronc:Et moi, et moi, et moi|Il est cinq heures, Paris s'éveille|Les cactus
+Françoise Hardy:Tous les garçons et les filles|Message personnel
+Serge Gainsbourg:Le poinçonneur des Lilas|La javanaise
+Hugues Aufray:Santiano|Céline
+Gérard Lenorman:La ballade des gens heureux|Si j'étais président
+Michel Fugain:Une belle histoire|Attention mesdames et messieurs|Je n'aurai pas le temps
+Michel Delpech:Pour un flirt|Le Loir-et-Cher|Quand j'étais chanteur
+Michel Polnareff:On ira tous au paradis|La poupée qui fait non|Lettre à France|Tout, tout pour ma chérie
+Nino Ferrer:Le Sud|Les cornichons|Mirza
+Nicoletta:Mamy Blue
+Mike Brant:Qui saura|C'est ma prière
+Sheila:Les rois mages|L'école est finie
+Sylvie Vartan:La plus belle pour aller danser
+Véronique Sanson:Amoureuse|Vancouver
+Maxime Le Forestier:San Francisco|Né quelque part
+Yves Duteil:Prendre un enfant
+Pierre Bachelet:Les corons|Elle est d'ailleurs
+Patrick Sébastien:Les sardines|Tourner les serviettes
+La Reine des neiges:Libérée, délivrée|Je voudrais un bonhomme de neige
+Le Roi lion:Hakuna Matata|L'histoire de la vie|Je voudrais déjà être roi
+Aladdin:Ce rêve bleu|Prince Ali
+La Petite Sirène:Partir là-bas|Sous l'océan
+Le Livre de la jungle:Il en faut peu pour être heureux
+La Belle et la Bête:Histoire éternelle|C'est la fête
+Mulan:Comme un homme|Réflexion
+Vaiana:Le bleu lumière`;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const base=direct.split('\n').map(x=>x.split('|'));
+for(const x of plus.split('\n')){const i=x.indexOf(':');for(const t of x.slice(i+1).split('|'))base.push([t,x.slice(0,i)])}
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let cat=get('kf_cat',[]),favs=new Set(get('kf_fav',[])),all=[],seen=60,only=false,pick=null;
+function build(){const s=new Set;all=[];for(const x of [...base,...cat]){const k=norm(x[0])+'~'+norm(x[1]);if(s.has(k))continue;s.add(k);all.push({t:x[0],a:x[1],v:x[2],k,h:k.replace('~',' ')})}
+$('how').hidden=$('del').hidden=false;$('how').hidden=!!cat.length;$('del').hidden=!cat.length}
+const url=s=>'https://www.youtube.com/'+(s.v?'watch?v='+s.v:'results?search_query='+encodeURIComponent(s.t+' '+s.a+' karaoké'));
+function draw(){
+ const q=$('q').value.trim(),w=norm(q).split(' ').filter(Boolean);
+ let r=pick?[pick]:all.filter(s=>(!only||favs.has(s.k))&&w.every(x=>s.h.includes(x)));
+ $('n').textContent=(pick?'Chanson tirée au hasard':r.length.toLocaleString('fr-FR')+(r.length>1?' chansons':' chanson')+(only?' en favoris':q?' trouvée'+(r.length>1?'s':''):' à chanter'));
+ $('yt').hidden=!q;$('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' karaoké');
+ $('l').replaceChildren(...r.slice(0,seen).map(s=>{
+  const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('span'),f=document.createElement('button'),a=document.createElement('a');
+  b.textContent=s.t;p.textContent=s.a;d.append(b,p);
+  const st=()=>{const on=favs.has(s.k);f.textContent=on?'★':'☆';f.setAttribute('aria-pressed',on)};
+  f.setAttribute('aria-label','Favori : '+s.t);st();f.onclick=()=>{favs.has(s.k)?favs.delete(s.k):favs.add(s.k);put('kf_fav',[...favs]);st()};
+  a.className='btn y';a.href=url(s);a.target='_blank';a.rel='noopener';a.textContent='Chanter';li.append(f,d,a);return li}));
+ $('more').hidden=r.length<=seen;$('none').hidden=r.length>0;
+ $('none').textContent=only&&!q?'Touche l’étoile d’une chanson pour la garder ici.':'Rien dans la liste. Essaie le bouton « Chercher sur YouTube ».';
+}
+function parse(txt){
+ txt=txt.replace(/^\uFEFF/,'');const first=txt.split(/\r?\n/,1)[0];
+ const sep=[';',',','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+ const rows=[];let row=[],c='',inq=false;
+ for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(inq){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else inq=false}else c+=ch}
+  else if(ch==='"'&&c==='')inq=true;else if(ch===sep){row.push(c);c=''}
+  else if(ch==='\n'){row.push(c.replace(/\r$/,''));rows.push(row);row=[];c=''}else c+=ch}
+ if(c||row.length){row.push(c);rows.push(row)}
+ const h=(rows[0]||[]).map(norm),f=re=>h.findIndex(x=>re.test(x));
+ const t=f(/^(title|titre|song|chanson)/),a=f(/^(artist|artiste|interprete)/),l=f(/^(lang)/);
+ if(t<0||a<0)throw Error('Je ne reconnais pas ce fichier. Il faut la version CSV du catalogue, pas le PDF.');
+ if(l<0)throw Error('Ce fichier n’indique pas la langue : impossible de garder seulement le français.');
+ return rows.slice(1).filter(r=>r[t]&&/fran|french|(^|\W)fr(\W|$)/i.test(r[l]||'')).map(r=>[r[t].trim(),(r[a]||'').trim()]);
+}
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('msg').textContent='Lecture du fichier…';
+ try{const b=await f.arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{s=new TextDecoder('windows-1252').decode(b)}
+  const r=parse(s);if(!r.length)throw Error('Aucune chanson en français trouvée dans ce fichier.');
+  cat=r;const ok=put('kf_cat',cat);build();pick=null;seen=60;draw();
+  $('msg').textContent=r.length.toLocaleString('fr-FR')+' chansons en français ajoutées.'+(ok?'':' Elles n’ont pas pu être enregistrées : il faudra remettre le fichier la prochaine fois.');
+ }catch(x){$('msg').textContent=x.message}e.target.value=''};
+$('del').onclick=()=>{cat=[];put('kf_cat',cat);build();draw();$('msg').textContent='Catalogue retiré. Tes favoris sont gardés.'};
+$('q').oninput=()=>{pick=null;seen=60;draw()};
+$('fav').onclick=()=>{only=!only;pick=null;seen=60;$('fav').setAttribute('aria-pressed',only);draw()};
+$('rnd').onclick=()=>{const p=only&&favs.size?all.filter(s=>favs.has(s.k)):all;pick=p[Math.random()*p.length|0];$('q').value='';draw();$('l').scrollIntoView({block:'center'})};
+$('more').onclick=()=>{seen+=100;draw()};
+const start=d=>{if(d&&d.q)$('q').value=d.q;build();draw()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({q:$('q').value}));
+if(hot&&hot.ready)hot.ready(start);else start();
+}
+</script></body></html>
