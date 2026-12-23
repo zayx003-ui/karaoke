@@ -1,7 +1,7 @@
 """Télécharge le catalogue public KaraFun et garde les chansons en français dans catalogue.json.
 
-Chaque ligne : [titre, artiste, année, duo (0/1), styles]. Ordre du catalogue : les plus populaires d'abord."""
-import csv, datetime, io, json, sys, urllib.request
+Chaque ligne : [titre, artiste, année, duo (0/1), styles, identifiant YouTube ou ""]. Ordre du catalogue : les plus populaires d'abord."""
+import associe, csv, datetime, io, json, sys, urllib.request
 
 URL = "https://www.karafun.com/fr-ca/catalog.csv"
 MINIMUM = 5000
@@ -22,6 +22,14 @@ for l in lignes:
 print(f"{total} chansons au catalogue, {len(chansons)} en français")
 if len(chansons) < MINIMUM:
     sys.exit(f"Moins de {MINIMUM} chansons : catalogue.json n'est pas modifié.")
+try:
+    with open("videos.json", encoding="utf-8") as f:
+        idx = associe.index(json.load(f))
+    for c in chansons:
+        c.append(associe.trouve(idx, c[0], c[1]))
+except (OSError, ValueError):
+    sys.exit("videos.json est illisible : catalogue.json n'est pas modifié.")
+print(sum(bool(c[5]) for c in chansons), "chansons avec une vidéo directe")
 try:
     with open("catalogue.json", encoding="utf-8") as f:
         ancien = json.load(f)["chansons"]
